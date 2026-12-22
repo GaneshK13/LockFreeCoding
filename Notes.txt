@@ -283,3 +283,13 @@ Chapter 7
 			Memory Allocator:
 				Eliminate all dynamic allocation from critical path entirely
 				Every data structure used on the hot path must be pre-allocated during system initialization & managed thru lock free memory pool that provides O(1) bounded time acquire & release operations
+			OS Scheduler:
+				CPU Isolation with real time scheduling policy
+				isolcpus boot parameter: removes designated cores from the general scheduler pool
+				pthread_setaffinity_np: pin critical threads to isolated cores : those cores dont get scheduler interruptions from unrelated processes.
+				SCHED_FIFO scheduling policy gives the pinned threads preemption priority over any non real time thread that might attempt to run on the same core
+			Memory Page faults:
+				Eliminate page fault latency from the critical path by memory locking combined with prefaulting
+				mlock system call pins virual memory regions into physical RAM and prevents the OS from paging them out
+				Prefaulting means writing a byte to every page of a pre-allocated region during initialization, forcing the kernel to establish all physical mappings before the critical path begins
+				mlockall call with MCL_FUTURE ensures subsequent allocations by process are also immediately locked into physical RAM.
